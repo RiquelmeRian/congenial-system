@@ -9,8 +9,31 @@ class Atendimento:
         self.horario_fim = horario_fim
         self.tipo_atendimento = tipo_atendimento
         self.valor = valor
+        self.procedimentos = []
+        self.pagamentos = []
 
         clinica.atendimentos.append(self)
+
+    @property
+    def total_procedimentos(self):
+        return sum(procedimento.custo for procedimento in self.procedimentos)
+
+    @property
+    def valor_restante(self):
+        total = self.valor + self.total_procedimentos
+        pago = sum(pagamento.valor_pago for pagamento in self.pagamentos)
+        return total - pago
+
+    def __str__(self):
+        clinica = getattr(self.clinica, "nome", "não informada")
+        paciente = getattr(self.paciente, "nome", "não informado")
+        return (
+            f"Atendimento de {paciente} na clínica {clinica} "
+            f"em {self.data}, das {self.horario_inicio} às {self.horario_fim}"
+        )
+
+    def __repr__(self):
+        return str(self)
 
     def alterar(self, clinica, paciente, profissional, data,
                 horario_inicio, horario_fim, tipo_atendimento, valor):
@@ -28,43 +51,3 @@ class Atendimento:
         self.valor = valor
 
         clinica.atendimentos.append(self)
-
-
-class CadastroAtendimentos:
-    def __init__(self):
-        self.atendimentos = []
-
-    def incluir(self, atendimento):
-        self.atendimentos.append(atendimento)
-
-    def excluir(self, atendimento):
-        if atendimento in self.atendimentos:
-            self.atendimentos.remove(atendimento)
-
-            if atendimento in atendimento.clinica.atendimentos:
-                atendimento.clinica.atendimentos.remove(atendimento)
-
-            return True
-
-        return False
-
-    def alterar(self, atendimento, clinica, paciente, profissional, data,
-                horario_inicio, horario_fim, tipo_atendimento, valor):
-
-        if atendimento in self.atendimentos:
-            atendimento.alterar(
-                clinica,
-                paciente,
-                profissional,
-                data,
-                horario_inicio,
-                horario_fim,
-                tipo_atendimento,
-                valor
-            )
-            return True
-
-        return False
-
-    def listar(self):
-        return self.atendimentos
